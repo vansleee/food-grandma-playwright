@@ -1,0 +1,1 @@
+請保留原始 ch13/generator/list-restaurants.spec.ts 對清單非空與第一筆名稱有值的檢查，也保留這次新增的名稱型別檢查。只更新 revised/list-restaurants.spec.ts，其餘兩支不改。

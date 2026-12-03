@@ -157,8 +157,8 @@ Healer 修復後，重跑上方第 11 章的 Playwright 指令。
 
 | 書稿章節 | 範例 |
 | --- | --- |
-| 第 12 章 | [API 啟動與資料準備](ch12/practice/api-setup.spec.ts) |
-| 第 13 章 | [API 手寫版](ch13/practice/api-manual.spec.ts)、[Generator 計畫與程式碼](ch13/generator/)、[實跑紀錄](ch13/generator/results.md) |
+| 第 12 章 | [API 啟動與資料準備](ch12/practice/api-setup.spec.ts)、[API 手寫版與練習](ch12/practice/api-manual.spec.ts) |
+| 第 13 章 | [Generator 原始計畫與程式碼](ch13/generator/)、[參考手寫風格的調整版](ch13/generator/revised/)、[三版實跑紀錄](ch13/generator/revised/results.md) |
 | 第 15 章 | [手寫正文範例](ch15/manual/)、[練習](ch15/manual/examples/1-1/)、[啟動確認](ch15/manual/examples/1-2/management-setup.spec.ts) |
 | 第 16 章 | [Generator 正文範例](ch16/generated/)、[練習](ch16/generated/examples/1-1/) |
 
@@ -166,11 +166,12 @@ Healer 修復後，重跑上方第 11 章的 Playwright 指令。
 
 第 15 章的手寫範例放在 manual/，第 16 章的 Generator 範例放在 generated/。兩邊都用 examples/ 下的編號目錄放練習或環境確認。測試呼叫的頁面物件、Fixture、資料準備與流程程式，也各自放在 manual/ 或 generated/ 內。兩章比較登入、指定訂單備餐完成和跨角色確認送達三個案例，使用相同的[測試案例與驗收條件](ch16/generated/test-cases.md)。第 16 章的 generated/ 再分成 original/（原始產出）與 revised/（加入白話要求後的產出）。下方列出執行指令，[實驗資料](../../../experiments/ch16/)保留完整比較。
 
-從 `tests/e2e/chapters` 執行第 13 章的兩版測試：
+從 `tests/e2e/chapters` 依序執行第 12 章手寫版、第 13 章 Generator 原始版與調整版。手寫版用 `--grep` 排除另外兩支練習，三版都只執行相同三個測試案例：
 
 ```bash
-npx playwright test -c playwright.first-part.config.ts ch13/practice/api-manual.spec.ts
-npx playwright test -c playwright.agent-loop.config.ts ch13/generator/latest-order-without-token.spec.ts ch13/generator/list-restaurants.spec.ts ch13/generator/reject-second-order.spec.ts
+npx playwright test -c playwright.first-part.config.ts ch12/practice/api-manual.spec.ts --grep 'customer can list restaurants|latest order requires a customer token|customer cannot create a second active order' --workers=1 --retries=0
+npx playwright test -c playwright.agent-loop.config.ts ch13/generator/latest-order-without-token.spec.ts ch13/generator/list-restaurants.spec.ts ch13/generator/reject-second-order.spec.ts --workers=1 --retries=0
+npx playwright test -c playwright.agent-loop.config.ts ch13/generator/revised --workers=1 --retries=0
 ```
 
 在同一個目錄先執行第 15 章手寫版，再執行第 16 章的原始產出、白話提示詞產出與練習：
@@ -182,7 +183,7 @@ npx playwright test -c playwright.agent-loop.config.ts ch16/generated/revised --
 npx playwright test -c playwright.agent-loop.config.ts ch16/generated/examples/1-1/wrong-password.spec.ts
 ```
 
-若要自行產生測試，請在獨立的練習副本開啟新的 Claude Code Generator 對話。第 13 章使用 `ch13/generator/prompt.txt`。第 16 章依閱讀順序使用 `ch16/generated/original/prompt.txt` 和 `ch16/generated/revised/prompt.txt`，再閱讀產出的差異。
+若要自行產生測試，請在獨立的練習副本開啟新的 Claude Code Generator 對話。第 13 章原始版使用 `ch13/generator/prompt.txt`；調整版另開新的對話，使用 `ch13/generator/revised/prompt.txt`，再依審查結果提供 `followup.txt`。本次三版各 `3 passed`，詳細比較見[調整版紀錄](ch13/generator/revised/results.md)。第 16 章依閱讀順序使用 `ch16/generated/original/prompt.txt` 和 `ch16/generated/revised/prompt.txt`，再閱讀產出的差異。
 
 ## 開始執行
 

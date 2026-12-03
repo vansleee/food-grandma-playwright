@@ -1,0 +1,5 @@
+請依 ch13/generator/plan.md 的三個案例，使用 Playwright Generator 產生調整後的 Food Grandma API 測試，另存到 ch13/generator/revised/。
+
+請參考 ch12/practice/api-manual.spec.ts 的命名、AAA 與共用資料準備。每支測試保留主要請求與 expect，維持原有的驗收條件。
+
+先用 ch13/generator/seed.spec.ts 在 headless 瀏覽器確認 API 回應，再產生檔案並回報結果。

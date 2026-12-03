@@ -6,6 +6,7 @@ export default defineConfig({
   testMatch: [
     '**/ch{09,10,11}/agent-loop/*.spec.ts',
     '**/ch13/generator/*.spec.ts',
+    '**/ch13/generator/revised/*.spec.ts',
     '**/ch15/manual/examples/1-1/*.spec.ts',
     '**/ch16/generated/seed.spec.ts',
     '**/ch16/generated/{original,revised}/*.spec.ts',
