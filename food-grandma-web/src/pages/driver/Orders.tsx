@@ -1,11 +1,11 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { apiGet, apiPostForm, getDriverToken } from "../../api";
-import { Order } from "../../types";
+import { apiPostForm, getDriverToken, clearDriverToken } from "../../api";
+type ReadyOrder = { id: number; restaurant: { name: string; address: string } };
 
 export default function Orders() {
   const navigate = useNavigate();
-  const [orders, setOrders] = useState<Order[] | null>(null);
+  const [orders, setOrders] = useState<ReadyOrder[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [picking, setPicking] = useState<number | null>(null);
 
@@ -16,9 +16,23 @@ export default function Orders() {
 
   function load() {
     if (pending.current) return;
+    const token = getDriverToken();
+    if (!token) {
+      setOrders(null);
+      setError("請先登入外送員體驗帳號，再查看可接訂單。");
+      return;
+    }
     pending.current = true;
     setRefreshing(true);
-    apiGet<{ orders: Order[] }>("/api/driver/orders/?status=ready")
+    fetch("/api/driver/orders/?status=ready", { headers: { Authorization: `Bearer ${token}` } })
+      .then(async (response) => {
+        if (response.status === 401) {
+          if (getDriverToken() === token) clearDriverToken();
+          throw new Error("請重新登入外送員體驗帳號。");
+        }
+        if (!response.ok) throw new Error("無法取得可接訂單，請稍後重新整理。");
+        return response.json() as Promise<{ orders: ReadyOrder[] }>;
+      })
       .then((data) => {
         if (active.current) {
           setOrders(data.orders);
@@ -26,8 +40,11 @@ export default function Orders() {
           setUpdatedAt(new Date().toLocaleTimeString("zh-TW"));
         }
       })
-      .catch(() => {
-        if (active.current) setError("無法取得可接訂單，請稍後重新整理。");
+      .catch((err) => {
+        if (active.current) {
+          setOrders(null);
+          setError(err instanceof Error ? err.message : "無法取得可接訂單。");
+        }
       })
       .finally(() => {
         pending.current = false;
@@ -112,13 +129,11 @@ export default function Orders() {
         <div className="dispatch-heading"><h2>待取餐訂單 <span>{orders?.length ?? "—"}</span></h2><span>餐點已備妥，可安排配送</span></div>
         <div className="dispatch-scroll">
           <table className="dispatch-table" data-testid="ready-order-list">
-            <thead><tr><th>訂單／店家</th><th>取餐地址</th><th>送達地址</th><th className="numeric">餐點金額</th><th>狀態</th><th>操作</th></tr></thead>
+            <thead><tr><th>訂單／店家</th><th>取餐地址</th><th>狀態</th><th>操作</th></tr></thead>
             <tbody>{orders?.map((order) => (
               <tr key={order.id} data-testid="ready-order-card">
                 <td><strong>#{String(order.id).padStart(4, "0")}</strong><span className="dispatch-detail">{order.restaurant.name}</span></td>
                 <td>{order.restaurant.address}</td>
-                <td>{order.address}</td>
-                <td className="numeric">${order.total.toFixed(2)}</td>
                 <td><span className="dispatch-status">可取餐</span></td>
                 <td><button className="btn btn-primary" data-testid="pick-order" disabled={picking !== null} onClick={() => handlePick(order.id)}>{picking === order.id ? "接單中…" : "接取訂單"}</button></td>
               </tr>

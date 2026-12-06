@@ -26,7 +26,7 @@ def test_seed(session: Session = Depends(get_session)):
     return {"status": "seeded", **summary,
             "restaurant_login": {"username": "admin", "password": "password@321"},
             "customer_access_token": "e2e-customer-token",
-            "driver_access_token": "e2e-driver-token",
+            **({} if public_demo() else {"driver_access_token": "e2e-driver-token"}),
             "seeded_order_id": session.exec(select(Order).where(Order.status == COOKING).order_by(Order.id)).first().id, "seeded_order_status": "COOKING"}
 
 

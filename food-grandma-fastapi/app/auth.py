@@ -7,6 +7,7 @@ from passlib.context import CryptContext
 from sqlmodel import Session, select
 
 from app.database import get_session
+from app.demo_security import public_demo
 from app.models import AccessToken, Customer, Driver, Restaurant, User
 
 pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
@@ -38,6 +39,8 @@ def issue_access_token(session: Session, user: User, token: Optional[str] = None
 def _get_valid_access_token(session: Session, token: Optional[str]) -> AccessToken:
     if not token:
         raise LookupError("access_token is required")
+    if public_demo() and token == "e2e-driver-token":
+        raise LookupError("invalid or expired access_token")
 
     access_token = session.exec(select(AccessToken).where(AccessToken.token == token)).first()
     now = datetime.now(timezone.utc)

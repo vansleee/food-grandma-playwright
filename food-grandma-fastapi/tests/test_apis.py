@@ -108,14 +108,22 @@ def test_create_payment_intent_mocks_stripe(client, customer, make_access_token,
     assert captured["currency"] == "aud"
 
 
-def test_driver_get_ready_orders(client, db_session, restaurant, customer, driver):
+def test_driver_get_ready_orders(client, db_session, restaurant, customer, driver, make_access_token):
     db_session.add(Order(customer_id=customer.id, restaurant_id=restaurant.id, total=10, status=READY, address="addr"))
     db_session.add(Order(customer_id=customer.id, restaurant_id=restaurant.id, total=10, status=COOKING, address="addr"))
     db_session.commit()
 
-    resp = client.get("/api/driver/orders/")
+    assert client.get("/api/driver/orders/").status_code == 401
+    for user in (customer.user, restaurant.user):
+        headers = {"Authorization": f"Bearer {make_access_token(user)}"}
+        assert client.get("/api/driver/orders/", headers=headers).status_code == 401
+    token = make_access_token(driver.user, "logged-in-driver")
+    resp = client.get("/api/driver/orders/", headers={"Authorization": f"Bearer {token}"})
     assert resp.status_code == 200
-    assert len(resp.json()["orders"]) == 1
+    ready = db_session.exec(select(Order).where(Order.status == READY)).one()
+    assert resp.json() == {"orders": [{"id": ready.id, "restaurant": {
+        "name": restaurant.name, "address": restaurant.address,
+    }}]}
 
 
 def test_driver_pick_order_success(client, db_session, restaurant, customer, driver, make_access_token):

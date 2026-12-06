@@ -16,7 +16,9 @@ async function seedDemoOrders(request: APIRequestContext): Promise<SeededReadyOr
   expect(response.ok(), '建立示範資料').toBeTruthy();
   const { driver_access_token: driverToken } = await response.json();
 
-  const readyOrders = await request.get('/api/driver/orders/?status=ready');
+  const readyOrders = await request.get('/api/driver/orders/?status=ready', {
+    headers: { Authorization: `Bearer ${driverToken}` },
+  });
   expect(readyOrders.ok(), '查詢待取餐訂單').toBeTruthy();
   const { orders } = await readyOrders.json();
   expect(orders.length).toBeGreaterThan(0);

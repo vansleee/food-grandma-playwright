@@ -1,6 +1,8 @@
 from datetime import datetime, timedelta, timezone
+from typing import Literal
+from typing_extensions import TypedDict
 
-from fastapi import APIRouter, Depends, Form, Query
+from fastapi import APIRouter, Depends, Form, Query, Response
 from sqlmodel import Session, select
 
 from app.auth import (
@@ -10,7 +12,7 @@ from app.auth import (
 )
 from app.demo_security import public_demo
 from app.database import get_session
-from app.models import DELIVERED, Driver, ONTHEWAY, Order, READY
+from app.models import DELIVERED, Driver, ONTHEWAY, Order, READY, Restaurant
 from app.serializers import serialize_driver_profile, serialize_order
 
 router = APIRouter()
@@ -23,17 +25,43 @@ def current_weekdays() -> list[datetime]:
     return [today + timedelta(days=i) for i in range(0 - offset, 7 - offset)]
 
 
-@router.get("/api/driver/orders/")
-def driver_get_orders(status: str = Query("ready"), session: Session = Depends(get_session)):
+class PickupRestaurant(TypedDict):
+    name: str
+    address: str
+
+
+class PickupOrder(TypedDict):
+    id: int
+    restaurant: PickupRestaurant
+
+
+class ReadyOrders(TypedDict):
+    orders: list[PickupOrder]
+
+
+class InvalidStatus(TypedDict):
+    status: Literal["failed"]
+    error: str
+
+
+@router.get("/api/driver/orders/", dependencies=[Depends(get_driver_profile_auth)])
+def driver_get_orders(
+    response: Response, status: str = Query("ready"), session: Session = Depends(get_session),
+) -> ReadyOrders | InvalidStatus:
+    response.headers["Cache-Control"] = "private, no-store"
     if status.lower() != "ready":
         return {"status": "failed", "error": "Only status=ready is supported"}
 
     orders = session.exec(
-        select(Order)
+        select(Order.id, Restaurant.name, Restaurant.address)
+        .join(Restaurant, Restaurant.id == Order.restaurant_id)
         .where(Order.status == READY, Order.driver_id.is_(None))
         .order_by(Order.id.desc())
     ).all()
-    return {"orders": [serialize_order(session, o) for o in orders]}
+    return {"orders": [
+        {"id": order_id, "restaurant": {"name": name, "address": address}}
+        for order_id, name, address in orders
+    ]}
 
 
 @router.post("/api/driver/orders/{order_id}/claim")

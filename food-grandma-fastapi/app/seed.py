@@ -3,6 +3,7 @@ from datetime import datetime, timedelta, timezone
 from sqlmodel import Session, select
 
 from app.auth import hash_password
+from app.demo_security import public_demo
 from app.models import (
     AccessToken,
     COOKING,
@@ -79,7 +80,8 @@ def seed_demo_data(session: Session, *, commit: bool = True) -> dict:
 
     expires = datetime.now(timezone.utc) + timedelta(days=1)
     session.add(AccessToken(token="e2e-customer-token", user_id=customer_user.id, expires=expires))
-    session.add(AccessToken(token="e2e-driver-token", user_id=driver_user.id, expires=expires))
+    if not public_demo():
+        session.add(AccessToken(token="e2e-driver-token", user_id=driver_user.id, expires=expires))
 
     if commit:
         session.commit()
@@ -89,7 +91,7 @@ def seed_demo_data(session: Session, *, commit: bool = True) -> dict:
     return {
         "restaurant_login": {"username": ADMIN_USERNAME, "password": ADMIN_PASSWORD},
         "customer_access_token": "e2e-customer-token",
-        "driver_access_token": "e2e-driver-token",
+        **({} if public_demo() else {"driver_access_token": "e2e-driver-token"}),
         "seeded_order_id": order.id,
         "seeded_order_status": "COOKING",
     }

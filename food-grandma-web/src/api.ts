@@ -6,6 +6,7 @@ export {
   setCustomerToken,
   setDriverToken,
   clearTokens,
+  clearDriverToken,
 } from "./services/session";
 export { resetAndSeedDemoData } from "./services/demo";
 export type { DemoSummary } from "./services/demo";

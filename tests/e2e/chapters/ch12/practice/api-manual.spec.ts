@@ -94,7 +94,9 @@ test('customer token cannot call driver API', async ({ request }) => {
 
 test('driver cannot pick an already-picked order', async ({ request }) => {
   // Arrange：從待取餐清單選一筆訂單，並成功接單。
-  const ready = await request.get('/api/driver/orders/', { params: { status: 'ready' } });
+  const ready = await request.get('/api/driver/orders/', {
+    params: { status: 'ready' }, headers: { Authorization: 'Bearer e2e-driver-token' },
+  });
   expect(ready.ok()).toBeTruthy();
   const { orders } = await ready.json();
   expect(orders.length).toBeGreaterThan(0);

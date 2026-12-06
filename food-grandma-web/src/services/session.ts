@@ -18,6 +18,10 @@ export function setDriverToken(token: string) {
   localStorage.setItem(DRIVER_TOKEN_KEY, token);
 }
 
+export function clearDriverToken() {
+  localStorage.removeItem(DRIVER_TOKEN_KEY);
+}
+
 export function clearTokens() {
   localStorage.removeItem(CUSTOMER_TOKEN_KEY);
   localStorage.removeItem(DRIVER_TOKEN_KEY);
