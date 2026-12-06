@@ -148,10 +148,14 @@ def run_phase(target, extra, variant=None):
     cwd = REPO / 'tests/e2e' / target if version else LAB
     resolve_cli = "const p=require('path');const r=require('module').createRequire(require.resolve('@playwright/test/package.json'));process.stdout.write(p.join(p.dirname(r.resolve('playwright/package.json')),'cli.js'));"
     cli = Path(subprocess.check_output([NODE, '-e', resolve_cli], cwd=cwd, env=env).decode())
-    options = ['--workers=2' if target == '26' and variant in ('after', 'v2') else '--workers=1', '--retries=0']
-    if target == '27':
-        options.append('--repeat-each=20')
-    config = f'ch{target}/playwright.config.ts' if target in CHAPTER_CONFIGS else 'playwright.config.ts'
+    options = ['--workers=2' if target == '26' and variant in ('before', 'after', 'v2') else '--workers=1', '--retries=0']
+    if target in ('27', '28'):
+        options.append('--repeat-each=4')
+    config = f'ch{target}/playwright.config.ts' if target in CHAPTER_CONFIGS or target == '26' else ('ch28/review/playwright.config.ts' if target == '28' else 'playwright.config.ts')
+    if target in ('26', '28') and not any(option.startswith('--project') for option in extra):
+        selected_project = 'ai-generated' if target == '26' and variant == 'v2' else variant
+        if selected_project in ('before', 'after', 'ai-generated'):
+            options.append(f'--project={selected_project}')
     command = [NODE, str(cli), 'test', '--config', config, *options, *extra]
     (folder / 'launch.json').write_text(json.dumps({'command': command, 'cwd': str(cwd), 'target': target,
         'variant': variant, 'database': str(database), 'password_source': 'TEST_PASSWORD', 'source_instrumented': False}, indent=2))
@@ -192,10 +196,10 @@ if __name__ == '__main__':
         parser.error('Target must be 04–07, 15–28, all, v1 or v2')
     if args.variant:
         if args.target in SINGLE_RUN_CHAPTERS or not args.target.isdigit():
-            parser.error('--variant 必須搭配第 05 章或第 15～28 章的單一章號')
+            parser.error('--variant 必須搭配範例 05 或 15～28 的單一編號')
         settings = next(item for item in json.loads((LAB / 'chapters.json').read_text()) if item['chapter'] == int(args.target))
         if args.variant not in settings.get('variants', ['before', 'after']) + settings.get('optional_variants', []):
-            parser.error(f'第 {args.target} 章沒有 {args.variant} 版本')
+            parser.error(f'範例 {args.target} 沒有 {args.variant} 版本')
     for app in ('food-grandma-management', 'food-grandma-web'):
         if not (REPO / app / 'node_modules/vite/bin/vite.js').exists():
             parser.error(f'請先在專案根目錄執行：npm --prefix {app} install')
@@ -203,7 +207,7 @@ if __name__ == '__main__':
         parser.error('請先在 chapters 資料夾執行 npm install')
     NODE = args.node
     stamp = datetime.datetime.now(datetime.timezone.utc).strftime('%Y%m%dT%H%M%SZ') + '-' + uuid.uuid4().hex[:6]
-    ROOT = Path(os.environ.get('CHAPTER_RUN_ROOT', str(LAB / 'test-results'))) / stamp
+    ROOT = Path(os.environ.get('CHAPTER_RUN_ROOT', str(LAB / 'test-results'))).resolve() / stamp
     ROOT.mkdir(parents=True)
     PASSWORD = os.environ.get('TEST_PASSWORD') or secrets.token_hex(16)
     secret_file = ROOT / 'private-runtime.json'

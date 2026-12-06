@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
 
-test.use({ baseURL: 'http://localhost:8081' });
+test.use({ baseURL: process.env.API_BASE_URL ?? 'http://localhost:8081' });
 
 const resetKey = process.env.DEMO_RESET_KEY ?? 'local-dev-reset-key';
 

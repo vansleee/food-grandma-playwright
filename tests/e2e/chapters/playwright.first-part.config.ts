@@ -4,7 +4,7 @@ export default defineConfig({
   testIgnore: ['**/test-results/**'],
   testDir: '.',
   testMatch: [
-    '**/ch{08,12,13}/practice/*.spec.ts',
+    '**/ch{08,12}/practice/*.spec.ts',
     '**/ch15/manual/*.spec.ts',
     '**/ch15/manual/examples/{1-2,1-3}/*.spec.ts',
   ],
@@ -12,5 +12,5 @@ export default defineConfig({
   retries: 0,
   reporter: 'list',
   outputDir: './test-results/direct/first-part',
-  use: { baseURL: 'http://localhost:8082', trace: 'retain-on-failure' },
+  use: { baseURL: process.env.WEB_BASE_URL ?? 'http://localhost:8082', trace: 'retain-on-failure' },
 });

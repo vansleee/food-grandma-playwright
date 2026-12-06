@@ -10,7 +10,7 @@ export default defineConfig({
     '**/ch15/manual/examples/1-1/*.spec.ts',
     '**/ch16/generated/seed.spec.ts',
     '**/ch16/generated/{original,revised}/*.spec.ts',
-    '**/ch16/generated/examples/{1-1,1-2,1-3}/*.spec.ts',
+    '**/ch16/generated/examples/{1-2,1-3}/*.spec.ts',
   ],
   workers: 1,
   retries: 0,

@@ -7,4 +7,4 @@
 
 從 [chapters 的執行入口](../chapters/README.md) 使用 `npm run chapter -- v1` 或 `npm run chapter -- v2`，程式會自動讀取這裡的資料，準備獨立環境。讀者不需要另外執行建立帳號的程式。
 
-共同案例範圍與原實驗環境說明見 [v1／v2 實驗紀錄](../../../experiments/part-two/specs-v1-v2/README.md)，作者取材見 [第二部分素材對照表](../../../experiments/part-two/chapter-example-map.md)。原始生成檔案的快照與歷史紀錄也保存在實驗區；搬移前的路徑只作為當時的紀錄保留。
+各章使用的位置與執行方式見 [36 章範例對照](../../../README.md#逐章範例對照表)。本目錄保留執行需要的共同資料，中間實驗紀錄不再封存。

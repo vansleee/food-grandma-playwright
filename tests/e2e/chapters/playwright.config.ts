@@ -3,7 +3,7 @@ import { posix } from 'node:path';
 import chapters from './chapters.json';
 
 const chapter = process.env.CHAPTER;
-if (chapter && !/^(1[5-9]|2[0-8])$/.test(chapter)) throw new Error('章號必須介於 15～28');
+if (chapter && !/^(1[5-9]|2[0-8])$/.test(chapter)) throw new Error('範例編號必須介於 15～28（目前書中第 16～29 章）');
 const chapterDefinition = chapters.find((entry) => entry.chapter === Number(chapter));
 const chapterDirectory = chapterDefinition?.file ? posix.dirname(chapterDefinition.file) : undefined;
 const variantPatterns: Record<string, RegExp> = {

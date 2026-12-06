@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-test.use({ baseURL: 'http://localhost:8081' });
+test.use({ baseURL: process.env.API_BASE_URL ?? 'http://localhost:8081' });
 
 test('第 12 章：確認 API 啟動並建立練習資料', async ({ request }) => {
   for (const path of ['/docs', '/redoc', '/openapi.json']) {

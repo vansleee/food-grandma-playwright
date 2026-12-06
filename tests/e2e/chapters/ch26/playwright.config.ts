@@ -3,6 +3,7 @@ import baseConfig from '../playwright.config';
 export default {
   ...baseConfig,
   testDir: '.',
+  grep: undefined,
   testIgnore: [],
   projects: [
     { name: 'shared', testMatch: '**/worker-mode/parallel-meals.shared.spec.ts' },

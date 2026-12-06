@@ -11,4 +11,4 @@ npm run chapter -- v2
 
 第一次使用請先依 [執行說明](../chapters/README.md) 安裝套件與後端環境。ROLE-T02 的規格要求一筆配送就拒絕再接單，產品目前允許三筆，因此會如實保留失敗。
 
-各章練習使用 [chapters/](../chapters/README.md)，不需複製另一套完整專案。原始生成與完整結果放在 [實驗紀錄](../../../experiments/part-two/specs-v1-v2/README.md)。
+各章練習使用 [chapters/](../chapters/README.md)，不需複製另一套完整專案。書中逐章入口見 [章節對照表](../../../README.md#逐章範例對照表)。中間實驗紀錄不再保留。

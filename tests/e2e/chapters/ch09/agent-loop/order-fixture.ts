@@ -14,7 +14,7 @@ export const test = base.extend<{ orderId: number }>({
 
     await page.goto('/management/sign-in');
     await page.getByLabel('帳號', { exact: true }).fill(restaurant_login.username);
-    await page.getByLabel('密碼').fill(restaurant_login.password);
+    await page.getByLabel('密碼', { exact: true }).fill(restaurant_login.password);
     await page.getByRole('button', { name: '登入', exact: true }).click();
     await expect(page).toHaveURL(/\/management\/orders$/);
     await use(seeded_order_id);

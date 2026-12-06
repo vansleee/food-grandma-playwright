@@ -4,17 +4,17 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What this repo is
 
-Companion repo for teaching Playwright + AI-agent E2E testing patterns (阿嬤，這次讓 AI 測試就好！), using the Food Grandma website and API. The default reader branch is `master`; see the root README, `tests/e2e/README.md` and `CONTRIBUTING.md` for current navigation and maintenance rules.
+Companion repo for teaching Playwright + AI-agent E2E testing patterns (阿嬤，這次讓 AI 測試就好！), using the Food Grandma website and API. The default reader branch is `master`; see the root README for the chapter examples.
 
-Part one uses the hand-written `tests/e2e/manual/` exercises. Part two follows original `tests/e2e/v1/` → chapter examples in `tests/e2e/chapters/` → original `tests/e2e/v2/`. Both original versions were generated independently against the same specs and cases; v2 read part two but did not read v1. Preserve both originals. Chapter examples are teaching adaptations with three versions and Arrange/Act/Assert comments; patterns absent from the original v2 are identified as teaching extensions. Full experimental records stay in `experiments/part-two/`.
+Use the [chapter index](../README.md#逐章範例對照表) to find the folder and command for each of the 36 book chapters. Part one uses the examples in `tests/e2e/chapters/`. The standalone `tests/e2e/manual/` suite is further reading for chapter 13. Part two follows original `tests/e2e/v1/` → chapter examples in `tests/e2e/chapters/` → original `tests/e2e/v2/`. Both original versions were generated independently against the same specs and cases; v2 read part two but did not read v1. Preserve both originals. Chapter examples are teaching adaptations with three versions and Arrange/Act/Assert comments; patterns absent from the original v2 are identified as teaching extensions. Full experimental records stay in `experiments/part-two/`.
 
 Part three uses `tests/e2e/ai-agent/` for Planner, Generator and Healer exercises. Keep manual and AI authorship separate: do not let AI-authoring leak into `manual/`, or silently hand-tune original AI output. Record any prompt-driven iteration or teaching adaptation separately.
 
 ## Repo layout
 
 - `tests/e2e/v1/` and `tests/e2e/v2/` — original independent AI outputs. Run through the chapters entry point; do not refactor the originals for a chapter exercise.
-- `tests/e2e/chapters/` — part-two examples and the shared runner, which prepares independent databases and services. See its README for setup and expected teaching failures; no per-chapter COMPARISON.md files.
-- `tests/e2e/manual/<target>/` (hand-written) and `tests/e2e/ai-agent/<target>/` (AI agent) — separate Playwright suites (own `package.json`, `playwright.config.ts`, `tests/`). Their website startup and execution instructions are in `docs/existing-exercises.md`.
+- `tests/e2e/chapters/` — part-one and part-two examples and the shared runner, which prepares independent databases and services. See its README for setup and expected teaching failures; no per-chapter COMPARISON.md files.
+- `tests/e2e/manual/<target>/` (hand-written) and `tests/e2e/ai-agent/<target>/` (AI agent) — separate Playwright suites (own `package.json`, `playwright.config.ts`, `tests/`). Their website startup and execution instructions are in the [local setup instructions](../README.md#啟動-food-grandma).
 - Target apps live at the repo root, all-lowercase folder names. Currently:
   - `food-grandma-fastapi/` — FastAPI backend, port 8081. This is Food Grandma reimplemented in FastAPI — a restaurant/customer/driver food-ordering app with an order status machine and OAuth2-style bearer-token auth.
   - `food-grandma-management/` — React SPA restaurant dashboard for `food-grandma-fastapi`. Native Vite uses internal port 5180; Docker exposes internal port 80 without publishing a host port. Readers open it through `http://localhost:8082/management/`. `food-grandma-fastapi/docker-compose.yml`'s `management` service builds it via a `../food-grandma-management` (cross-directory) build context.
