@@ -189,7 +189,7 @@ docker compose -f food-grandma-fastapi/docker-compose.yml down
 | 05 | 懶人整理法，讓測試程式碼模組化 | [tests/e2e/chapters/ch05/](tests/e2e/chapters/ch05/) | `npm --prefix tests/e2e/chapters run chapter -- 05` |
 | 06 | 阿嬤我看不懂程式碼，也能知道這支測試做了什麼嗎？ | [tests/e2e/chapters/ch06/](tests/e2e/chapters/ch06/) | `npm --prefix tests/e2e/chapters run chapter -- 06` |
 | 07 | 怎麼用傳統的測試金字塔，讓 AI 從需求寫出測試程式碼？ | [tests/e2e/chapters/ch07/](tests/e2e/chapters/ch07/) | `npm --prefix tests/e2e/chapters run chapter -- 07` |
-| 08 | 有了測試計畫，讓 AI 寫出第一版測試程式碼 | [tests/e2e/chapters/ch08/practice/](tests/e2e/chapters/ch08/practice/) | restaurant-mark-ready.reference.spec.ts |
+| 08 | 有了測試計畫，讓 AI 寫出第一版測試程式碼 | [tests/e2e/chapters/ch08/practice/](tests/e2e/chapters/ch08/practice/) | `npm --prefix tests/e2e/chapters run chapter -- 08` |
 | 09 | 測試計畫不用自己寫，交給 Playwright Planner Agent | [tests/e2e/chapters/ch09/agent-loop/](tests/e2e/chapters/ch09/agent-loop/) | seed.spec.ts、verify-plan.spec.ts、plan-rerun.md |
 | 10 | 阿嬤看過測試計畫了，換 Generator 寫出能跑的測試 | [tests/e2e/chapters/ch10/agent-loop/](tests/e2e/chapters/ch10/agent-loop/) | restaurant-mark-ready.rerun.spec.ts；保留書中的預期失敗 |
 | 11 | 東西都壞掉了，讓 Healer Agent 來修測試 | [tests/e2e/chapters/ch11/agent-loop/](tests/e2e/chapters/ch11/agent-loop/) | restaurant-mark-ready.rerun.spec.ts；修復後版本 |

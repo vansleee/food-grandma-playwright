@@ -22,7 +22,7 @@ PASSWORD = None
 NODE = None
 PYTHON = Path(sys.executable)
 BDD_CHAPTERS = ('04', '06')
-SINGLE_RUN_CHAPTERS = (*BDD_CHAPTERS, '07')
+SINGLE_RUN_CHAPTERS = (*BDD_CHAPTERS, '07', '08')
 CHAPTER_CONFIGS = (*SINGLE_RUN_CHAPTERS, '05')
 
 def environment():
@@ -130,9 +130,11 @@ def run_phase(target, extra, variant=None):
     env = environment()
     env['DATABASE_URL'] = 'sqlite:///' + database.as_posix()
     demo_reset_key = None
-    if target == '21' and variant in ('general-fixture', 'focused-fixtures'):
+    if target == '08' or (target == '21' and variant in ('general-fixture', 'focused-fixtures')):
         demo_reset_key = secrets.token_hex(24)
-        env.update(DEMO_RESET_KEY=demo_reset_key, CH27_DEMO_RESET_KEY=demo_reset_key)
+        env['DEMO_RESET_KEY'] = demo_reset_key
+        if target == '21':
+            env['CH27_DEMO_RESET_KEY'] = demo_reset_key
     launch('api', [str(PYTHON), '-m', 'uvicorn', 'app.main:app', '--host', '127.0.0.1', '--port', '18081'],
            REPO / 'food-grandma-fastapi', env, folder / 'api-service.log', 18081)
     prepare_servers()
@@ -193,7 +195,7 @@ if __name__ == '__main__':
     parser.add_argument('--variant', help='只執行指定的章節版本')
     args, extra = parser.parse_known_args()
     if args.target not in (*CHAPTER_CONFIGS, 'all', 'v1', 'v2') and args.target not in [str(i) for i in range(15, 29)]:
-        parser.error('Target must be 04–07, 15–28, all, v1 or v2')
+        parser.error('Target must be 04–08, 15–28, all, v1 or v2')
     if args.variant:
         if args.target in SINGLE_RUN_CHAPTERS or not args.target.isdigit():
             parser.error('--variant 必須搭配範例 05 或 15～28 的單一編號')
