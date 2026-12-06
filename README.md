@@ -2,7 +2,7 @@
 
 這是《阿嬤，這次讓 AI 測試就好！》的範例專案。書中用 Food Grandma 訂餐網站示範手動測試、Playwright 自動化測試，以及如何請 AI 規劃、撰寫與修復測試。
 
-[跑第一支測試](#下載後跑第一支測試) · [啟動 Food Grandma](#啟動-food-grandma) · [執行餐點測試](#執行-ai-產生的餐點測試) · [逐章範例對照表](#逐章範例對照表) · [預期失敗的練習](#預期失敗的練習)
+[跑第一支測試](#下載後跑第一支測試) · [章節環境設定](#章節環境設定) · [啟動 Food Grandma](#啟動-food-grandma) · [執行餐點測試](#執行-ai-產生的餐點測試) · [逐章範例對照表](#逐章範例對照表) · [預期失敗的練習](#預期失敗的練習)
 
 ## 下載後跑第一支測試
 
@@ -18,7 +18,7 @@ npx playwright test
 
 第 03 章的[範例測試](tests/e2e/chapters/ch03/tests/example.spec.ts)會開啟 Playwright 官網，預期顯示 `1 passed`。這一步需要網路連線。要查看報告，在同一個目錄執行 `npx playwright show-report`。
 
-Food Grandma 的後端、餐廳管理網站及顧客與外送員網站都隨專案下載。要跑 Food Grandma 的章節範例，請依[第一次執行的環境設定](tests/e2e/chapters/README.md#開始執行)安裝 Python 套件、網站套件與測試套件。需要先手動啟動網站的練習，請看[本機網站啟動方式](#啟動-food-grandma)。
+Food Grandma 的後端、餐廳管理網站及顧客與外送員網站都隨專案下載。要跑 Food Grandma 的章節範例，請依[第一次執行的環境設定](#章節環境設定)安裝 Python 套件、網站套件與測試套件。需要先手動啟動網站的練習，請看[本機網站啟動方式](#啟動-food-grandma)。
 
 ## 按書中進度找範例
 
@@ -27,7 +27,7 @@ Food Grandma 的後端、餐廳管理網站及顧客與外送員網站都隨專�
 | 書中章節 | 從哪裡開始 |
 | --- | --- |
 | 第 01～15 章 | [逐章範例](#逐章範例對照表)。第 12、13 章比較手寫與 Generator 的 API 測試，第 14、15 章比較同一組 UI 測試。 |
-| 第 16～29 章 | [章節執行器](tests/e2e/chapters/README.md#按章執行)。書中的指令沿用範例編號 15～28。 |
+| 第 16～29 章 | [章節執行器](#按章執行)。書中的指令沿用範例編號 15～28。 |
 | 第 30～36 章 | 先從[產品規格](specs/)整理驗收情境，再使用 [Agent 範例](tests/e2e/ai-agent/food-grandma-fastapi/)規劃、產生與修復測試。 |
 
 例如，要執行第 16 章的 Page Object Model 範例，請從專案根目錄執行：
@@ -36,9 +36,69 @@ Food Grandma 的後端、餐廳管理網站及顧客與外送員網站都隨專�
 npm --prefix tests/e2e/chapters run chapter -- 15
 ```
 
+## 章節環境設定
+
+以下指令從範例專案根目錄執行。若剛跑完第 03 章，先在 `tests/e2e/chapters/ch03/` 輸入 `cd ../../../..` 回到根目錄。先建立後端 Python 環境。
+
+macOS：
+
+```bash
+python3 -m venv .venv
+.venv/bin/python -m pip install -r food-grandma-fastapi/requirements.txt
+```
+
+Windows PowerShell：
+
+```powershell
+py -3 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r food-grandma-fastapi/requirements.txt
+```
+
+再安裝兩個網站、章節與原始比較版的套件。
+
+```text
+npm ci --prefix food-grandma-management
+npm ci --prefix food-grandma-web
+npm ci --prefix tests/e2e/chapters
+npm ci --prefix tests/e2e/v1
+npm ci --prefix tests/e2e/v2
+npm --prefix tests/e2e/chapters exec -- playwright install chromium
+```
+
+執行器自動尋找根目錄或後端的 .venv。使用其他環境時，可設定 FOOD_GRANDMA_PYTHON 為已安裝後端套件的 Python 執行檔。
+
+### 按章執行
+
+從根目錄執行：
+
+```text
+npm --prefix tests/e2e/chapters run chapter -- 04
+npm --prefix tests/e2e/chapters run chapter -- 05
+```
+
+如果已在 tests/e2e/chapters/，就使用 `npm run chapter -- 04`。不要在 ch04/、ch05/ 等子目錄再次加上從根目錄計算的 --prefix。
+
+第 03 章是獨立 npm 專案；第 08～15 章使用直接 Playwright 指令及書中的本機服務，請依[逐章對照表](#逐章範例對照表)及正文操作。
+
+執行器會建立獨立的測試資料庫，並使用 18081、18082、18880 三個連接埠啟動服務。測試結束後會關閉這次啟動的服務。若連接埠已被使用，請先查看終端機顯示的連接埠編號。
+
+### 執行結果
+
+每次執行的結果與本機測試資料庫位於終端機顯示的 `tests/e2e/chapters/test-results/<執行編號>/`。直接執行 Playwright 時另寫入 `tests/e2e/chapters/test-results/direct/`，不清除執行器的資料夾。這些本機產物不納入版本控制。需要放到其他位置時設定 `CHAPTER_RUN_ROOT`。
+
+`npm --prefix tests/e2e/chapters run chapter -- all` 執行第二部分。第 28 章的固定等待反例會造成非零結束狀態；應查看逐項結果，不能把全部失敗都當成預期。
+
+型別檢查：
+
+```text
+npm --prefix tests/e2e/chapters run typecheck
+```
+
+書中指定的通過／失敗 trace 與診斷事件留在 [ch27/](tests/e2e/chapters/ch27/)；平行執行的既有時間摘要留在 [ch26/](tests/e2e/chapters/ch26/)。實際重跑的秒數不一定與書中相同。Windows 指令已提供對應語法，本次實跑平台為 macOS。
+
 ## 啟動 Food Grandma
 
-手寫測試專案（`manual/`）和第三部分的 Agent 練習都需要先啟動網站。第 16～29 章使用[章節執行器](tests/e2e/chapters/README.md)，執行器會自行準備服務與測試資料庫。
+手寫測試專案（`manual/`）和第三部分的 Agent 練習都需要先啟動網站。第 16～29 章使用[章節執行器](#按章執行)，執行器會自行準備服務與測試資料庫。
 
 請先安裝並啟動 Docker。若剛在第 03 章的資料夾跑完第一支測試，先用 `cd ../../../..` 回到專案根目錄。以下指令在範例專案根目錄執行，macOS 與 Windows PowerShell 相同：
 
@@ -116,14 +176,14 @@ docker compose -f food-grandma-fastapi/docker-compose.yml down
 
 本表依目前 36 章書稿逐章核對。章節資料夾、測試案例編號與執行器參數沿用書中已列出的值，**不以資料夾名稱推測書中章號**。例如第 14、15 章使用 ch15、ch16；第 16 章的 POM 位於 ch17/pom；第 18 章的 Page Factory 則位於 ch17/。
 
-[安裝與章節指令](tests/e2e/chapters/README.md)
+[章節環境設定](#章節環境設定) · [按章執行](#按章執行)
 
 表 1　目前書稿的逐章入口
 
 | 書中章號 | 主題 | 保留的範例位置 | 執行或閱讀重點 |
 | --- | --- | --- | --- |
-| 01 | 菜單搬上網了，還需要手動測試嗎？ | [specs/README.md](specs/README.md) | 觀念章，沒有獨立測試 |
-| 02 | 古早人講過的話，用 Claude Code 的 Skill 記下來 | [.claude/](.claude/) | 依書中步驟在自己的練習目錄建立 Skill 與 Agent |
+| 01 | 手寫菜單，還需要手動測試嗎？ | [specs/README.md](specs/README.md) | 觀念章，沒有獨立測試 |
+| 02 | 講過的話，用 Claude Code 的 Skill 記下來 | [.claude/](.claude/) | 依書中步驟在自己的練習目錄建立 Skill 與 Agent |
 | 03 | 先別急著測功能，用 Playwright 跑起第一支測試 | [tests/e2e/chapters/ch03/](tests/e2e/chapters/ch03/) | 獨立 npm 專案；執行 Playwright 與 BDD 範例 |
 | 04 | 讓阿嬤一眼就看懂的測試，怎麼用 AAA 和 Gherkin 寫？ | [tests/e2e/chapters/ch04/](tests/e2e/chapters/ch04/) | `npm --prefix tests/e2e/chapters run chapter -- 04` |
 | 05 | 懶人整理法，讓測試程式碼模組化 | [tests/e2e/chapters/ch05/](tests/e2e/chapters/ch05/) | `npm --prefix tests/e2e/chapters run chapter -- 05` |
@@ -146,11 +206,11 @@ docker compose -f food-grandma-fastapi/docker-compose.yml down
 | 22 | 用 Fixture 準備測試資料和登入環境，測完再清理 | [tests/e2e/chapters/ch21/](tests/e2e/chapters/ch21/) | `npm --prefix tests/e2e/chapters run chapter -- 21` |
 | 23 | 用 CSV 清單測試新增餐點：Data-Driven Testing | [tests/e2e/chapters/ch22/](tests/e2e/chapters/ch22/) | `npm --prefix tests/e2e/chapters run chapter -- 22` |
 | 24 | 用 Test Data Builder 組訂餐資料，用 Object Mother 命名常用情境 | [tests/e2e/chapters/ch23/](tests/e2e/chapters/ch23/) | `npm --prefix tests/e2e/chapters run chapter -- 23` |
-| 25 | 用 Strategy 處理認證，用 Adapter 轉換餐點資料 | [tests/e2e/chapters/ch24/role-auth/](tests/e2e/chapters/ch24/role-auth/) | ROLE-T01 v1／v2、Bearer 認證練習；另保留 ch24/meal-price.spec.ts |
-| 26 | 用 Repository 整理餐點的新增與查詢 | [tests/e2e/chapters/ch25/repository/](tests/e2e/chapters/ch25/repository/) | 有無 Repository 的實作；ch25/meal-price.spec.ts 另含 Fake 檢查 |
-| 27 | 兩支改價測試怎麼一起跑？ | [tests/e2e/chapters/ch26/](tests/e2e/chapters/ch26/) | worker-mode/ 平行前後、共享資料反例；ai-generated/ 新增測試 |
-| 28 | 同一支測試時過時不過？找出 Flaky Test 的原因 | [tests/e2e/chapters/ch27/](tests/e2e/chapters/ch27/) | meal-load.spec.ts、traces/、claude-diagnosis/；每版四次 |
-| 29 | 回顧測試設計模式，審查 AI 寫出的測試 | [tests/e2e/chapters/ch28/review/](tests/e2e/chapters/ch28/review/) | meal-load.before.spec.ts 與 meal-load.after.spec.ts；各四次 |
+| 25 | 用 Strategy 處理認證，用 Adapter 轉換餐點資料 | [tests/e2e/chapters/ch24/role-auth/](tests/e2e/chapters/ch24/role-auth/) | `npm --prefix tests/e2e/chapters run chapter -- 24`。ROLE-T01 v1／v2、Bearer 認證練習；另保留 ch24/meal-price.spec.ts |
+| 26 | 用 Repository 整理餐點的新增與查詢 | [tests/e2e/chapters/ch25/repository/](tests/e2e/chapters/ch25/repository/) | `npm --prefix tests/e2e/chapters run chapter -- 25`。實作另指定 `ch25/repository/playwright.config.ts`，比較有無 Repository 的寫法；ch25/meal-price.spec.ts 另含 Fake 檢查 |
+| 27 | 兩支改價測試怎麼一起跑？ | [tests/e2e/chapters/ch26/](tests/e2e/chapters/ch26/) | `npm --prefix tests/e2e/chapters run chapter -- 26`。worker-mode/ 平行前後、共享資料反例；ai-generated/ 新增測試 |
+| 28 | 同一支測試時過時不過？找出 Flaky Test 的原因 | [tests/e2e/chapters/ch27/](tests/e2e/chapters/ch27/) | `npm --prefix tests/e2e/chapters run chapter -- 27`。meal-load.spec.ts、traces/、claude-diagnosis/；每版四次 |
+| 29 | 回顧測試設計模式，審查 AI 寫出的測試 | [tests/e2e/chapters/ch28/review/](tests/e2e/chapters/ch28/review/) | `npm --prefix tests/e2e/chapters run chapter -- 28`。meal-load.before.spec.ts 與 meal-load.after.spec.ts；各四次 |
 | 30 | SDD 實戰：從 Food Grandma 的業務規則到驗收情境 | [specs-draft/01-restaurant-auth/](specs-draft/01-restaurant-auth/) | 搭配 specs/、specs-generated/ 及 .github/prompts/generate-spec.md |
 | 31 | OpenAPI 與契約：驗證 Food Grandma API 的格式與行為 | [tests/e2e/ai-agent/food-grandma-fastapi/tests/generated/03-order-mark-ready/](tests/e2e/ai-agent/food-grandma-fastapi/tests/generated/03-order-mark-ready/) | mark-ready.spec.ts、mark-ready-non-cooking-v3.spec.ts 及正文比較版本 |
 | 32 | 從規格到瀏覽器測試：使用 Claude Code 與 Playwright Agents | [tests/e2e/ai-agent/food-grandma-fastapi/tests/generated/04-meal-management/](tests/e2e/ai-agent/food-grandma-fastapi/tests/generated/04-meal-management/) | plan-meal-t02.md、e2e/edit-meal-price.spec.ts、support/ |

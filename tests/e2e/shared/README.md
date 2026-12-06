@@ -5,6 +5,6 @@
 - [accounts.json](accounts.json)：27 個共同案例各自使用的帳號名稱，每個案例有六個角色帳號，不含密碼。
 - [seed_accounts.py](seed_accounts.py)：在全新的獨立資料庫建立這些帳號，以及餐廳、顧客與外送員資料；不建立餐點或訂單。密碼從 `TEST_PASSWORD` 讀取。
 
-從 [chapters 的執行入口](../chapters/README.md) 使用 `npm run chapter -- v1` 或 `npm run chapter -- v2`，程式會自動讀取這裡的資料，準備獨立環境。讀者不需要另外執行建立帳號的程式。
+從 [按章執行](../../../README.md#按章執行) 使用 `npm run chapter -- v1` 或 `npm run chapter -- v2`，程式會自動讀取這裡的資料，準備獨立環境。讀者不需要另外執行建立帳號的程式。
 
 各章使用的位置與執行方式見 [36 章範例對照](../../../README.md#逐章範例對照表)。本目錄保留執行需要的共同資料，中間實驗紀錄不再封存。
