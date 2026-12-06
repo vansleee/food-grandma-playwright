@@ -1,9 +1,7 @@
-import os
-
 from fastapi import APIRouter, Depends, HTTPException
 from sqlmodel import Session, select
 
-from app.demo_security import public_demo, require_demo_admin, sanitize_demo_profiles
+from app.demo_security import demo_enabled, public_demo, require_demo_admin, sanitize_demo_profiles
 from app.database import get_session
 from app.models import Order, COOKING
 from app.seed import reset_demo_data
@@ -28,10 +26,6 @@ def test_seed(session: Session = Depends(get_session)):
             "customer_access_token": "e2e-customer-token",
             **({} if public_demo() else {"driver_access_token": "e2e-driver-token"}),
             "seeded_order_id": session.exec(select(Order).where(Order.status == COOKING).order_by(Order.id)).first().id, "seeded_order_status": "COOKING"}
-
-
-def demo_enabled() -> bool:
-    return os.environ.get("SEED_DEMO_DATA", "false").lower() == "true"
 
 
 @router.get("/api/test/config")

@@ -5,6 +5,10 @@ import secrets
 from fastapi import Header, HTTPException
 
 
+def demo_enabled() -> bool:
+    return os.environ.get("SEED_DEMO_DATA", "false").lower() == "true"
+
+
 def public_demo() -> bool:
     return os.environ.get("PUBLIC_DEMO_MODE", "false").lower() == "true"
 

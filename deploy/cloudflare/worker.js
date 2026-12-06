@@ -16,7 +16,7 @@ export default {
         return new Response("Invalid path", { status: 400 });
       }
       let limiter = env.WRITE_LIMIT;
-      if (path === "/api/social/token") limiter = env.LOGIN_LIMIT;
+      if (path === "/api/social/token" || path === "/api/social/customer-session") limiter = env.LOGIN_LIMIT;
       if (path === "/api/restaurant/sign_up") limiter = env.SIGNUP_LIMIT;
       const key = request.headers.get("CF-Connecting-IP") || "unknown";
       const { success } = await limiter.limit({ key });
