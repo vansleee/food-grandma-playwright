@@ -4,7 +4,7 @@ import { MealsPage } from './meals-page';
 import { OrdersPage } from './orders-page';
 import { SignInPage } from './sign-in-page';
 
-test.describe('第 15 章練習', () => {
+test.describe('第 16 章練習', () => {
   test('第 1 題：依配送地址搜尋訂單', async ({ page, order, otherOrder }) => {
     // Arrange：登入並確認兩筆訂單都已顯示。
     const { username, password } = restaurantCredentials();

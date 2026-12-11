@@ -22,7 +22,7 @@ async function signInAsRestaurant(page: Page) {
   await signInPage.signIn(username, password);
 }
 
-test('第 16 章：點第一列｜應更新指定訂單', async ({ page, orderPair }) => {
+test('第 17 章：點第一列｜應更新指定訂單', async ({ page, orderPair }) => {
   // Arrange：等兩筆訂單都顯示「備餐中」，確認另一筆在第一列。
   const { target, other } = orderPair;
   await signInAsRestaurant(page);
@@ -40,7 +40,7 @@ test('第 16 章：點第一列｜應更新指定訂單', async ({ page, orderPa
   await expect.soft(ordersPage.statusOf(other.id), `另一筆訂單 #${other.id}`).toHaveText('備餐中');
 });
 
-test('第 16 章：依訂單編號｜應更新指定訂單', async ({ page, orderPair }) => {
+test('第 17 章：依訂單編號｜應更新指定訂單', async ({ page, orderPair }) => {
   // Arrange：確認另一筆在第一列，並等目標訂單顯示「備餐中」。
   const { target, other } = orderPair;
   await signInAsRestaurant(page);
