@@ -33,6 +33,7 @@ export const driverActions = (page: Page) => {
     enterWorkbench: async () => {
       await page.goto('/account');
       await account.continueAsDriver.click();
+      await page.waitForURL('**/driver/orders');
     },
     openActiveDelivery: () => delivery.navDelivery.click(),
     completeDelivery: () => delivery.completeDelivery.click(),

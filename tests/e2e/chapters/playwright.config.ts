@@ -8,9 +8,9 @@ const chapterDefinition = chapters.find((entry) => entry.chapter === Number(chap
 const chapterDirectory = chapterDefinition?.file ? posix.dirname(chapterDefinition.file) : undefined;
 const variantPatterns: Record<string, RegExp> = {
   before: /改寫前/,
-  exercises: /第 15 章練習/,
-  'first-row': /第 16 章：點第一列/,
-  'order-id': /第 16 章：依訂單編號/,
+  exercises: /第 16 章練習/,
+  'first-row': /第 17 章：點第一列/,
+  'order-id': /第 17 章：依訂單編號/,
   after: /改寫後/,
   'ai-exercise': /練習：用資料表宣告無效餐點測試/,
   'no-pom': /未使用 POM/,
