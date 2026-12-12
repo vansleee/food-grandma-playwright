@@ -9,7 +9,7 @@
 先準備 Git 和 Node.js。從終端機執行以下指令，macOS 和 Windows PowerShell 都適用。
 
 ```bash
-git clone https://github.com/vansleee/food-grandma-playwright.git
+git clone https://github.com/grandma-test-lab/food-grandma-playwright.git
 cd food-grandma-playwright/tests/e2e/chapters/ch03
 npm ci
 npx playwright install chromium
