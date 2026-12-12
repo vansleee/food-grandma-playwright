@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { apiGet, getCustomerToken } from "../../api";
+import { HttpError, apiGet, getCustomerToken } from "../../api";
 import { Order } from "../../types";
 
 const POLL_INTERVAL_MS = 4000;
@@ -9,17 +9,19 @@ export default function Delivery() {
   const [loading, setLoading] = useState(true);
   const [order, setOrder] = useState<Order | null>(null);
   const [location, setLocation] = useState<string | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<Error | null>(null);
+  const sessionExpired = error instanceof HttpError && error.status === 401;
 
   useEffect(() => {
     const token = getCustomerToken();
     if (!token) {
-      setError("請先以顧客身分登入，查看訂單進度。");
+      setError(new Error("請先以顧客身分登入，查看訂單進度。"));
       setLoading(false);
       return;
     }
 
     let cancelled = false;
+    let timer: ReturnType<typeof setTimeout>;
 
     async function poll() {
       try {
@@ -40,20 +42,26 @@ export default function Delivery() {
           if (!cancelled) setLocation(loc.location);
         }
       } catch (err) {
-        if (!cancelled)
-          setError(
-            err instanceof Error ? err.message : "無法載入訂單，請稍後重試。",
-          );
-      } finally {
-        if (!cancelled) setLoading(false);
+        if (cancelled) return;
+        setError(
+          err instanceof Error ? err : new Error("無法載入訂單，請稍後重試。"),
+        );
+        if (err instanceof HttpError && err.status === 401) {
+          setOrder(null);
+          setLoading(false);
+          return;
+        }
+      }
+      if (!cancelled) {
+        setLoading(false);
+        timer = setTimeout(poll, POLL_INTERVAL_MS);
       }
     }
 
     poll();
-    const interval = setInterval(poll, POLL_INTERVAL_MS);
     return () => {
       cancelled = true;
-      clearInterval(interval);
+      clearTimeout(timer);
     };
   }, []);
 
@@ -65,9 +73,11 @@ export default function Delivery() {
       <h1>訂單進度</h1>
 
       {error && (
-        <div className="alert" data-testid="delivery-error">
-          {error}{" "}
-          {!getCustomerToken() && <Link to="/account">前往體驗登入</Link>}
+        <div className="alert" role="alert" data-testid="delivery-error">
+          {sessionExpired ? "顧客登入已失效。" : error.message}{" "}
+          {(sessionExpired || !getCustomerToken()) && (
+            <Link to="/account">{sessionExpired ? "重新登入" : "前往體驗登入"}</Link>
+          )}
         </div>
       )}
       {loading && <p role="status">正在確認訂單進度…</p>}

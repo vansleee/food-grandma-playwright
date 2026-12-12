@@ -32,6 +32,17 @@ async function firstOrder(page) {
 async function verify(baseURL) {
   const browser = await chromium.launch();
   try {
+    const expired = await browser.newPage({ baseURL });
+    await expired.goto('/account', { waitUntil: 'domcontentloaded' });
+    await expired.evaluate(() => localStorage.setItem('food_alpaca_customer_token', 'expired-demo-session'));
+    await expired.goto('/customer/delivery', { waitUntil: 'domcontentloaded' });
+    const loginAlert = expired.getByTestId('delivery-error');
+    await expect(loginAlert).toContainText('顧客登入已失效');
+    const relogin = loginAlert.getByRole('link', { name: '重新登入' });
+    await relogin.click();
+    await expect(expired).toHaveURL(/\/account$/);
+    await expired.close();
+
     const first = await browser.newPage({ baseURL });
     await first.goto('/account', { waitUntil: 'domcontentloaded' });
     await first.evaluate(() => localStorage.setItem('food_alpaca_customer_token', 'e2e-customer-token'));

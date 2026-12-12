@@ -1,5 +1,5 @@
 // Compatibility facade: page imports stay stable while services remain independent.
-export { apiGet, apiPostForm, apiPutForm, apiPatchForm } from "./services/http";
+export { HttpError, apiGet, apiPostForm, apiPutForm, apiPatchForm } from "./services/http";
 export {
   getCustomerToken,
   getDriverToken,
