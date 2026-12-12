@@ -1,6 +1,12 @@
+export class HttpError extends Error {
+  constructor(readonly status: number) {
+    super(`連線失敗（${status}），請稍後重試。`);
+  }
+}
+
 export async function unwrap<T>(res: Response): Promise<T> {
   if (!res.ok) {
-    throw new Error(`連線失敗（${res.status}），請稍後重試。`);
+    throw new HttpError(res.status);
   }
   return res.json();
 }
